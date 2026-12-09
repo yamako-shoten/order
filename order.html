@@ -207,9 +207,12 @@ $('#f').addEventListener('submit',async e=>{
 (async()=>{
   document.querySelector('header a').href=HP_URL;
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/products?active=eq.true&order=sort.asc,name.asc&select=id,name,price,image_url,note,category`,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
-    if(!r.ok)throw 0;PRODUCTS=await r.json();
-  }catch{$('#products').innerHTML='<p class="lead">商品を読み込めませんでした。時間をおいて再度お試しください。</p>';$('#send').disabled=true;return}
+    if(SB_URL.includes('YOUR-')||SB_KEY.includes('YOUR-'))throw new Error('SB_URL / SB_KEY が未設定です（order.html の冒頭を確認）');
+    const hd={apikey:SB_KEY};if(SB_KEY.startsWith('eyJ'))hd.Authorization='Bearer '+SB_KEY;
+    const r=await fetch(`${SB_URL}/rest/v1/products?active=eq.true&order=sort.asc,name.asc&select=id,name,price,image_url,note,category`,{headers:hd});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('HTTP '+r.status+' '+(j.message||''))}
+    PRODUCTS=await r.json();
+  }catch(e){$('#products').innerHTML='<p class="lead">商品を読み込めませんでした。<br><small>原因：'+esc(e.message)+'</small></p>';$('#send').disabled=true;return}
   load();addFromUrl();renderProducts();renderCart();
   $('#q').addEventListener('input',renderProducts);
 })();

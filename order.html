@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ご注文依頼書｜山小商店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16232B;--sub:#5F6F77;--sea:#1F5F7A;--sea-d:#17485D;--paper:#F5F7F7;--card:#fff;--line:#DCE3E6;--err:#B3402A;--ok:#1F7A4D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;font-size:15px}
+header{background:var(--ink);color:#fff;padding:16px 20px}
+header .in{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:17px;letter-spacing:.04em}
+header a{color:#cfe0e8;font-size:13px;text-decoration:none}
+header a:hover{color:#fff}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+h1{font-size:22px;margin-bottom:4px}
+.lead{color:var(--sub);font-size:13px;margin-bottom:20px}
+h2{font-size:15px;margin:0 0 12px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.p .ph{aspect-ratio:4/3;background:#E7EDEF;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+.p .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.p .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.p .nm{font-weight:700;font-size:14px;line-height:1.5}
+.p .nt{font-size:12px;color:var(--sub)}
+.p .row{margin-top:auto;display:flex;gap:8px;align-items:center}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:5px;background:#fff}
+.qty button{width:30px;height:32px;border:0;background:none;font-size:16px;cursor:pointer;color:var(--ink)}
+.qty button:hover{background:var(--paper)}
+.qty span{min-width:26px;text-align:center;font-size:14px}
+.btn{border:0;border-radius:5px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--sea);color:#fff}
+.btn:hover{background:var(--sea-d)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%;padding:13px;font-size:15px}
+.p .btn{flex:1}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px;position:sticky;top:16px}
+.sheet h2.t{font-size:18px;margin-bottom:2px}
+.note{font-size:11.5px;color:var(--sub);margin-bottom:14px}
+.cart{list-style:none;border-top:1px solid var(--line);margin-bottom:18px}
+.cart li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cart .th{width:44px;height:44px;border-radius:4px;background:#E7EDEF;overflow:hidden}
+.cart .th img{width:100%;height:100%;object-fit:cover;display:block}
+.cart .cn{font-size:13px;line-height:1.4}
+.cart .rm{background:none;border:0;color:var(--sub);font-size:12px;cursor:pointer;text-decoration:underline;margin-top:2px}
+.empty{color:var(--sub);font-size:13px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:18px;text-align:center}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12.5px;font-weight:700;margin-bottom:3px}
+.f label i{font-style:normal;color:var(--err);margin-left:4px;font-weight:400}
+.f input,.f textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.f textarea{min-height:70px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+.foot{font-size:11.5px;color:var(--sub);margin:4px 0 14px}
+.badge{display:inline-block;background:#E3F1EA;color:var(--ok);font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:12px}
+.msg{font-size:13px;margin-top:10px;display:none;white-space:pre-wrap}
+.msg.err{display:block;color:var(--err)}
+.done{display:none;text-align:center;padding:12px 0}
+.done h2{font-size:18px;margin-bottom:8px}
+.done p{font-size:13px;color:var(--sub)}
+.added{display:none;background:#E3F1EA;color:var(--ok);border-radius:6px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:14px}.added.warn{background:#FBE9E4;color:var(--err)}
+.pr{font-weight:700;font-size:15px}.pr small{font-weight:400;font-size:11px;color:var(--sub)}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:5px;font:inherit;margin-bottom:16px;background:#fff}.total{display:flex;justify-content:space-between;font-weight:700;margin:-8px 0 4px}.cart .lp{font-size:12px;color:var(--sub)}
+@media(max-width:860px){main{grid-template-columns:1fr}.sheet{position:static}}
+</style>
+</head>
+<body>
+<header><div class="in"><b>山小商店</b><a href="/">← 公式サイトへ戻る</a></div></header>
+<main>
+  <section>
+    <h1>商品を選ぶ</h1>
+    <p class="lead">数量を選んで「注文依頼に追加」を押してください。複数の商品をまとめて依頼できます。</p>
+    <div class="added" id="added" role="status"></div>
+    <input class="search" id="q" type="search" placeholder="商品名で絞り込み" aria-label="商品を検索">
+    <div class="products" id="products"></div>
+  </section>
+
+  <aside class="sheet" id="sheet">
+    <div id="form-wrap">
+      <h2 class="t">山小商店　ご注文依頼書</h2>
+      <div class="note">この時点ではご注文は確定しません。</div>
+      <h2>ご希望の商品</h2>
+      <div id="cart-area"></div>
+      <h2>お客様情報</h2>
+      <form id="f" novalidate>
+        <div class="f"><label for="name">お名前<i>必須</i></label><input id="name" autocomplete="name" required></div>
+        <div class="f"><label for="email">メールアドレス<i>必須</i></label><input id="email" type="email" autocomplete="email" required></div>
+        <div class="f"><label for="tel">電話番号<i>必須</i></label><input id="tel" type="tel" autocomplete="tel" required></div>
+        <div class="f"><label for="addr">お届け先住所<i>必須</i></label><textarea id="addr" autocomplete="street-address" required></textarea></div>
+        <h2 style="margin-top:18px">その他</h2>
+        <div class="f"><label for="date">希望する配送日時</label><input id="date" placeholder="例）12月20日 午前中"></div>
+        <div class="f"><label for="memo">ご要望・備考</label><textarea id="memo"></textarea></div>
+        <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="foot">送信後、山小商店から在庫・加工状況と送料を確認し、合計金額をご案内します。</p>
+        <span class="badge">注文依頼・送料確認後に決済</span>
+        <button class="btn full" id="send" type="submit">この内容で注文を依頼する</button>
+        <div class="msg" id="msg" role="alert"></div>
+      </form>
+    </div>
+    <div class="done" id="done">
+      <h2>ご依頼を受け付けました</h2>
+      <p>ご入力のメールアドレスに受付メールをお送りしました。<br>内容を確認のうえ、山小商店よりご連絡します。<br>届かない場合は迷惑メールフォルダもご確認ください。</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ============ 設定（ここだけ編集） ============ */
+const SB_URL = 'https://YOUR-PROJECT.supabase.co';   // Supabase の Project URL
+const SB_KEY = 'YOUR-ANON-KEY';                      // anon public キー（公開してよいキー）
+const HP_URL = 'https://あなたのWordPressサイト/';      // 「公式サイトへ戻る」の戻り先
+const ENDPOINT = SB_URL + '/functions/v1/send-order';
+let PRODUCTS = [];  // 商品は Supabase の products テーブルから読み込みます
+/* ============================================== */
+
+const KEY='yamako_cart';
+const $=s=>document.querySelector(s);
+const byId=id=>PRODUCTS.find(p=>p.id===id);
+const yen=n=>'¥'+Number(n||0).toLocaleString('ja-JP');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart={}, pick={};
+
+function load(){try{const c=JSON.parse(localStorage.getItem(KEY)||'{}');cart={};for(const k in c)if(byId(k)&&c[k]>0)cart[k]=Math.min(99,c[k]|0)}catch{cart={}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cart))}catch{}}
+const img=(p,cls)=>p.image_url?`<img src="${esc(p.image_url)}" alt="${cls?'':esc(p.name)}" loading="lazy" onerror="this.remove()">`:'';
+
+// 公式HPのボタンからの追加：order.html?add=unagi（&qty=2 も可）
+function addFromUrl(){
+  const u=new URLSearchParams(location.search), id=u.get('add');
+  const box=$('#added');
+  if(id&&byId(id)){
+    const q=Math.max(1,parseInt(u.get('qty'))||1),p=byId(id);
+    cart[id]=Math.min(99,(cart[id]||0)+q);save();
+    box.textContent=`「${p.name}」（${yen(p.price)}）を ${q}点 注文依頼に追加しました。`;box.style.display='block';
+  }else if(id){
+    box.textContent='指定された商品が見つかりませんでした。下の一覧からお選びください。';box.className='added warn';box.style.display='block';
+  }
+  if(u.has('add')||u.has('qty'))history.replaceState(null,'',location.pathname);
+}
+
+function renderProducts(){
+  const q=($('#q')?.value||'').trim().toLowerCase();
+  const list=PRODUCTS.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));
+  $('#products').innerHTML=list.length?list.map(p=>{pick[p.id]=pick[p.id]||1;return `
+  <div class="p" data-id="${p.id}">
+    <div class="ph">${img(p)||'画像準備中'}</div>
+    <div class="body">
+      <div class="nm">${esc(p.name)}</div>${p.note?`<div class="nt">${esc(p.note)}</div>`:''}
+      <div class="pr">${yen(p.price)}<small>（税込）</small></div>
+      <div class="row">
+        <div class="qty"><button type="button" data-a="m" aria-label="減らす">−</button><span>${pick[p.id]}</span><button type="button" data-a="p" aria-label="増やす">＋</button></div>
+        <button type="button" class="btn" data-a="add">注文依頼に追加</button>
+      </div>
+    </div>
+  </div>`}).join(''):'<p class="lead">該当する商品がありません。</p>';
+}
+$('#products').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.closest('.p').dataset.id,a=b.dataset.a;
+  if(a==='m'||a==='p'){pick[id]=Math.max(1,Math.min(99,pick[id]+(a==='p'?1:-1)));b.closest('.qty').querySelector('span').textContent=pick[id]}
+  if(a==='add'){cart[id]=Math.min(99,(cart[id]||0)+pick[id]);save();renderCart();toast(b,'追加しました ✓')}
+});
+function toast(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1100)}
+
+function renderCart(){
+  const ids=Object.keys(cart);
+  $('#send').disabled=!ids.length;
+  if(!ids.length){$('#cart-area').innerHTML='<div class="empty">まだ商品が追加されていません</div>';return}
+  let sum=0;
+  $('#cart-area').innerHTML='<ul class="cart">'+ids.map(id=>{const p=byId(id);sum+=p.price*cart[id];return `
+  <li data-id="${id}">
+    <div class="th">${img(p,1)}</div>
+    <div class="cn">${esc(p.name)}<div class="lp">${yen(p.price)} × ${cart[id]} ＝ ${yen(p.price*cart[id])}</div><button type="button" class="rm" data-a="rm">削除</button></div>
+    <div class="qty"><button type="button" data-a="m" aria-label="減らす">−</button><span>${cart[id]}</span><button type="button" data-a="p" aria-label="増やす">＋</button></div>
+  </li>`}).join('')+`</ul><div class="total"><span>商品小計（税込）</span><span>${yen(sum)}</span></div><div class="note">送料は別途です。確認後に合計金額をご案内します。</div>`;
+}
+$('#cart-area').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.closest('li').dataset.id,a=b.dataset.a;
+  if(a==='rm')delete cart[id];
+  if(a==='p')cart[id]=Math.min(99,cart[id]+1);
+  if(a==='m'){cart[id]--;if(cart[id]<1)delete cart[id]}
+  save();renderCart();
+});
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('#msg');msg.className='msg';
+  const v=id=>$('#'+id).value.trim();
+  const items=Object.keys(cart).map(id=>({id,name:byId(id).name,qty:cart[id]}));
+  if(!items.length){return fail('商品を1点以上追加してください。')}
+  if(!v('name')||!v('email')||!v('tel')||!v('addr'))return fail('お名前・メールアドレス・電話番号・お届け先住所を入力してください。');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))return fail('メールアドレスの形式をご確認ください。');
+  const btn=$('#send');btn.disabled=true;btn.textContent='送信中...';
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      items,name:v('name'),email:v('email'),tel:v('tel'),address:v('addr'),desiredDate:v('date'),memo:v('memo'),website:v('website')})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'送信に失敗しました');
+    cart={};save();$('#form-wrap').style.display='none';$('#done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});
+  }catch(err){fail(err.message+'\nお手数ですが、時間をおいて再度お試しください。');btn.disabled=false}
+  btn.textContent='この内容で注文を依頼する';
+  function fail(t){msg.textContent=t;msg.className='msg err'}
+});
+
+(async()=>{
+  document.querySelector('header a').href=HP_URL;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/products?active=eq.true&order=sort.asc,name.asc&select=id,name,price,image_url,note,category`,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    if(!r.ok)throw 0;PRODUCTS=await r.json();
+  }catch{$('#products').innerHTML='<p class="lead">商品を読み込めませんでした。時間をおいて再度お試しください。</p>';$('#send').disabled=true;return}
+  load();addFromUrl();renderProducts();renderCart();
+  $('#q').addEventListener('input',renderProducts);
+})();
+</script>
+</body>
+</html>

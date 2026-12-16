@@ -69,6 +69,30 @@ Deno.serve(async (req) => {
     await sb("/orders", { method: "POST", body: JSON.stringify({ name, email, tel, address, desired_date: desired, memo, items: lines, subtotal }) })
       .catch((e) => console.error("save", e));
 
+    // スプレッドシートへ1行追加（失敗してもメール送信は続行）
+    const hook = env("SHEET_WEBHOOK_URL");
+    if (hook) {
+      await fetch(hook, {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ token: env("SHEET_TOKEN"), name, email, tel, address, desired, memo, items: itemsText, subtotal }),
+      }).catch((e) => console.error("sheet", e));
+    }
+
+    // LINE通知（失敗してもメール送信は続行）。個人情報（住所・電話番号）は載せない
+    const lineToken = env("LINE_CHANNEL_TOKEN");
+    const lineTo = env("LINE_TO_IDS").split(",").map((v) => v.trim()).filter(Boolean);
+    if (lineToken && lineTo.length) {
+      const sheetUrl = env("SHEET_URL");
+      const text = `【新しい注文依頼】\n${name} 様\n\n${itemsText}\n\n詳細はメール／スプレッドシートをご確認ください。${sheetUrl ? "\n" + sheetUrl : ""}`.slice(0, 4500);
+      await Promise.allSettled(lineTo.map((to) =>
+        fetch("https://api.line.me/v2/bot/message/push", {
+          method: "POST", signal: AbortSignal.timeout(8000),
+          headers: { Authorization: `Bearer ${lineToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ to, messages: [{ type: "text", text }] }),
+        }).then(async (r) => { if (!r.ok) console.error("line", r.status, await r.text()); })
+      ));
+    }
+
     const pre = (t: string) => `<pre style="font-family:inherit;font-size:14px;line-height:1.8;white-space:pre-wrap">${esc(t)}</pre>`;
     const from = env("FROM_EMAIL");
     const shop = env("SHOP_EMAIL").split(",").map((s) => s.trim()).filter(Boolean);
@@ -79,7 +103,7 @@ Deno.serve(async (req) => {
       html: pre(`新しい注文依頼が届きました。在庫・加工状況と送料を確認のうえ、お客様へ合計金額をご案内ください。\n（このメールに返信するとお客様宛てになります）\n\n■ ご希望の商品\n${itemsText}\n\n■ お客様情報\n${infoText}`),
     });
     await sendMail({
-      from, to: [email],
+      from, to: [email], reply_to: shop, // 返信は店舗の受信アドレスへ届く
       subject: "【山小商店】ご注文依頼を受け付けました",
       html: pre(`${name} 様\n\nこのたびは山小商店にご注文のご依頼をいただき、ありがとうございます。\n以下の内容で受け付けました。\n\n■ ご希望の商品\n${itemsText}\n\n■ ご入力内容\n${infoText}\n\n【今後の流れ】\n山小商店で在庫・加工状況と送料を確認し、合計金額を改めてメールでご案内します。\nご注文はその後の決済をもって確定となります。\n\nご不明点はこのメールへそのままご返信ください。\n本メールにお心当たりがない場合は、お手数ですが破棄してください。`),
     });
